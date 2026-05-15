@@ -1,0 +1,103 @@
+{% extends 'diary/base.html' %}
+
+{% block title %}Главная - Погодный дневник{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-cloud-sun"></i> Узнайте погоду</h4>
+            </div>
+            <div class="card-body">
+                <form method="get" action="{% url 'diary:index' %}">
+                    <div class="input-group">
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               name="city" 
+                               placeholder="Введите название города"
+                               value="{{ search_city }}"
+                               required>
+                        <button class="btn btn-primary btn-lg" type="submit">
+                            <i class="fas fa-search"></i> Найти
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if weather_data %}
+        <!-- Отображение погоды -->
+        <div class="card mt-4">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-city"></i> {{ weather_data.city }}</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="weather-icon">
+                            <i class="fas fa-thermometer-half"></i>
+                        </div>
+                        <div class="temperature">
+                            {{ weather_data.temp|floatformat:0 }}°C
+                        </div>
+                        <div class="condition">
+                            <i class="fas fa-cloud"></i> {{ weather_data.condition }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <i class="fas fa-wind"></i> Ветер:<br>
+                                <strong>{{ weather_data.wind_speed }} м/с</strong>
+                            </div>
+                            <div class="col-6">
+                                <i class="fas fa-tachometer-alt"></i> Давление:<br>
+                                <strong>{{ weather_data.pressure }} мм</strong>
+                            </div>
+                            <div class="col-6 mt-2">
+                                <i class="fas fa-tint"></i> Влажность:<br>
+                                <strong>{{ weather_data.humidity }}%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Форма сохранения в дневник -->
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-book"></i> Сохранить в дневник</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'diary:save' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="city" value="{{ weather_data.city }}">
+                    <input type="hidden" name="temperature" value="{{ weather_data.temp }}">
+                    <input type="hidden" name="condition" value="{{ weather_data.condition }}">
+                    
+                    <div class="mb-3">
+                        <label for="note" class="form-label">Ваша заметка</label>
+                        <textarea class="form-control" 
+                                  id="note" 
+                                  name="note" 
+                                  rows="3" 
+                                  placeholder="Что интересного заметили?"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-save"></i> Сохранить запись
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% elif search_city %}
+        <div class="alert alert-warning mt-4">
+            <i class="fas fa-exclamation-triangle"></i> 
+            Не удалось найти погоду для города "{{ search_city }}"
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
